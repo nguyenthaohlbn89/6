@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math6 Master - Ôn Tập Toán 6</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F4C81',   // Xanh đậm
+                        secondary: '#F4B400', // Vàng đậm
+                        accent: '#E84A8A',    // Hồng đậm
+                        surface: '#f8fafc',
+                        success: '#22c55e',
+                        danger: '#ef4444'
+                    },
+                    fontFamily: {
+                        heading: ['"Baloo 2"', 'cursive'],
+                        body: ['"Quicksand"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(0,0,0,0.08)',
+                        'float': '0 20px 40px -10px rgba(15, 76, 129, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React & Babel -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdf4;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Baloo 2', cursive;
+        }
+        
+        /* Custom Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-in { animation: slideIn 0.4s ease-out forwards; }
+        
+        @keyframes pop {
+            0% { transform: scale(0.95); opacity: 0; }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* UI Elements */
+        .btn-bounce { transition: transform 0.1s; }
+        .btn-bounce:active { transform: scale(0.92); }
+        
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1); }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Matching Lines logic (visual only via borders/colors for simplicity in single file) */
+        .match-selected { border-color: #0F4C81 !important; background-color: #eff6ff !important; transform: scale(1.02); }
+        .match-paired { opacity: 0.5; pointer-events: none; border-color: #22c55e !important; background-color: #f0fdf4 !important; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const LEVELS = {
+            1: { id: 1, name: 'Nhận biết', color: 'bg-green-100 text-green-700 border-green-300', dot: '🟢' },
+            2: { id: 2, name: 'Thông hiểu', color: 'bg-yellow-100 text-yellow-700 border-yellow-300', dot: '🟡' },
+            3: { id: 3, name: 'Vận dụng', color: 'bg-red-100 text-red-700 border-red-300', dot: '🔴' }
+        };
+
+        const TOPICS = [
+            { id: 't1', name: 'Số nguyên', icon: '🟦', color: 'text-blue-600', bg: 'bg-blue-50' },
+            { id: 't2', name: 'Phép toán số nguyên', icon: '🟨', color: 'text-yellow-600', bg: 'bg-yellow-50' },
+            { id: 't3', name: 'Quy tắc dấu ngoặc', icon: '🟪', color: 'text-purple-600', bg: 'bg-purple-50' },
+            { id: 't4', name: 'Chu vi & Diện tích', icon: '🟩', color: 'text-green-600', bg: 'bg-green-50' },
+            { id: 't5', name: 'Trục đối xứng', icon: '🟥', color: 'text-red-600', bg: 'bg-red-50' },
+            { id: 't6', name: 'Tâm đối xứng', icon: '🟧', color: 'text-orange-600', bg: 'bg-orange-50' },
+            { id: 't7', name: 'Bài toán thực tế', icon: '🟫', color: 'text-amber-800', bg: 'bg-amber-50' }
+        ];
+
+        const THEORY = {
+            t1: [
+                "• Tập hợp số nguyên được kí hiệu là Z.",
+                "• Tập số nguyên gồm: số nguyên âm, số 0, và số nguyên dương.",
+                "• Số đối của số nguyên a kí hiệu là -a. Tổng của hai số đối nhau bằng 0.",
+                "• Trên trục số, số nhỏ hơn nằm bên trái số lớn hơn."
+            ],
+            t2: [
+                "• Cộng hai số cùng dấu: Cộng phần tự nhiên, đặt dấu chung trước kết quả.",
+                "• Cộng hai số khác dấu: Lấy hiệu hai phần tự nhiên, đặt dấu của số có phần tự nhiên lớn hơn.",
+                "• Nhân hai số cùng dấu: Kết quả mang dấu dương (+).",
+                "• Nhân hai số khác dấu: Kết quả mang dấu âm (-)."
+            ],
+            t3: [
+                "• Khi bỏ dấu ngoặc có dấu '+' đằng trước, ta giữ nguyên dấu của các số hạng trong ngoặc.",
+                "• Khi bỏ dấu ngoặc có dấu '-' đằng trước, ta phải đổi dấu tất cả các số hạng trong ngoặc: '+' thành '-', '-' thành '+'."
+            ],
+            t4: [
+                "• Hình vuông cạnh a: Chu vi P = 4a, Diện tích S = a².",
+                "• Hình chữ nhật (a,b): P = 2(a+b), S = a.b.",
+                "• Hình thoi (đường chéo d1, d2): P = 4a, S = (d1.d2)/2.",
+                "• Hình bình hành (đáy a, cao h): P = 2(a+b), S = a.h."
+            ],
+            t5: [
+                "• Đường thẳng d gọi là trục đối xứng của hình H nếu phép đối xứng qua d biến hình H thành chính nó.",
+                "• Hình thang cân có 1 trục đối xứng.",
+                "• Hình chữ nhật, hình thoi có 2 trục đối xứng.",
+                "• Hình vuông có 4 trục đối xứng. Tam giác đều có 3 trục."
+            ],
+            t6: [
+                "• Điểm O gọi là tâm đối xứng của hình H nếu phép đối xứng qua O biến H thành chính nó.",
+                "• Hình bình hành, hình chữ nhật, hình thoi, hình vuông có tâm đối xứng là giao điểm của hai đường chéo.",
+                "• Hình lục giác đều có tâm đối xứng."
+            ],
+            t7: [
+                "• Số nguyên dương thường dùng để chỉ: nhiệt độ trên 0°C, số tiền có, độ cao trên mực nước biển, điểm thưởng.",
+                "• Số nguyên âm thường dùng để chỉ: nhiệt độ dưới 0°C, số tiền nợ, độ sâu dưới mực nước biển, điểm phạt."
+            ]
+        };
+
+        // Function to dynamically generate questions to ensure exactly 20 per topic efficiently
+        const generateQuestions = () => {
+            let allQ = [];
+            let idCounter = 1;
+
+            // Helper to add a question
+            const addQ = (topicId, level, type, q, ans, options = null, explanation = '', pairs = null) => {
+                allQ.push({ id: `q_${idCounter++}`, topic: topicId, level, type, question: q, answer: ans, options, explanation, pairs });
+            };
+
+            // T1: SỐ NGUYÊN
+            addQ('t1', 1, 'mcq', 'Tập hợp số nguyên ký hiệu là?', 'Z', ['N', 'Z', 'Q', 'R'], 'Ký hiệu tập số nguyên là Z.');
+            addQ('t1', 1, 'mcq', 'Tập hợp số nguyên gồm:', 'Số âm, số 0, số dương', ['Chỉ số dương', 'Số âm và số 0', 'Số âm, số 0, số dương', 'Số tự nhiên'], 'Z = {...; -2; -1; 0; 1; 2; ...}');
+            addQ('t1', 1, 'mcq', 'Số đối của -18 là:', '18', ['-18', '18', '81', '-81'], 'Số đối của -a là a.');
+            addQ('t1', 1, 'mcq', 'Khẳng định nào sai?', '-3 > -2', ['0 > -5', '5 > 0', '-2 > -5', '-3 > -2'], 'Trên trục số, -3 nằm bên trái -2 nên -3 < -2.');
+            addQ('t1', 2, 'fill', 'Số nguyên liền sau của -5 là: ', '-4', null, 'Số liền sau lớn hơn số đó 1 đơn vị: -5 + 1 = -4.');
+            addQ('t1', 2, 'fill', 'Số nào lớn hơn: -7 hay -2?', '-2', null, 'Số âm có phần tự nhiên nhỏ hơn thì lớn hơn.');
+            addQ('t1', 2, 'fill', 'Nhiệt độ tăng từ -6°C lên 4°C. Nhiệt độ đã tăng bao nhiêu độ?', '10', null, 'Lấy nhiệt độ sau trừ nhiệt độ trước: 4 - (-6) = 10.');
+            addQ('t1', 2, 'mcq', 'Sắp xếp -17, 5, 1, -2, 0 tăng dần:', '-17, -2, 0, 1, 5', ['-17, -2, 0, 1, 5', '5, 1, 0, -2, -17', '-2, -17, 0, 1, 5', '0, 1, -2, 5, -17'], 'Số âm nhỏ nhất, rồi đến 0, rồi đến số dương.');
+            addQ('t1', 3, 'fill', 'Tổng các số nguyên x thỏa mãn -5 < x < 5 là:', '0', null, 'Các số đó là -4, -3, -2, -1, 0, 1, 2, 3, 4. Tổng của các cặp số đối bằng 0.');
+            addQ('t1', 3, 'fill', 'Tìm x biết: -5 - x = -11', '6', null, 'x = -5 - (-11) = -5 + 11 = 6.');
+            addQ('t1', 1, 'match', 'Ghép các khái niệm tương ứng:', null, null, 'Ghép đúng định nghĩa.', [ {l: 'Số đối của -8', r: '8'}, {l: 'Giá trị tuyệt đối của -9', r: '9'}, {l: 'Số nguyên âm lớn nhất', r: '-1'} ]);
+            addQ('t1', 2, 'match', 'Ghép cặp so sánh đúng:', null, null, 'Nắm vững thứ tự.', [ {l: '-5 và -2', r: '-5 < -2'}, {l: '0 và -10', r: '0 > -10'}, {l: '-100 và 1', r: '-100 < 1'} ]);
+            // Fill remaining T1 to 20
+            for(let i=0; i<8; i++) {
+                let a = Math.floor(Math.random() * 20) + 5;
+                addQ('t1', 1, 'mcq', `Số đối của ${a} là:`, `-${a}`, [`${a}`, `-${a}`, `0`, `1`], `Số đối của số dương là số âm.`);
+            }
+
+            // T2: PHÉP TOÁN SỐ NGUYÊN
+            addQ('t2', 1, 'fill', 'Tính: (-4) + 7 = ', '3', null, 'Lấy 7 - 4 = 3.');
+            addQ('t2', 1, 'fill', 'Tính: (-5) . (-3) = ', '15', null, 'Âm nhân âm ra dương: 5 . 3 = 15.');
+            addQ('t2', 1, 'mcq', 'Tổng của hai số nguyên âm là:', 'Một số nguyên âm', ['Một số nguyên dương', 'Một số nguyên âm', 'Số 0', 'Không xác định'], 'Cộng hai số cùng dấu ta cộng phần tự nhiên và đặt dấu trừ.');
+            addQ('t2', 2, 'mcq', 'Tích của 3 số nguyên âm mang dấu gì?', 'Dấu -', ['Dấu +', 'Dấu -', 'Không có dấu', 'Tùy thuộc vào số'], 'Lẻ lần số âm nhân với nhau ra âm.');
+            addQ('t2', 2, 'fill', 'Tính: (-12) - (-8) = ', '-4', null, '-12 + 8 = -4.');
+            addQ('t2', 3, 'fill', 'Tìm x biết: 3x + 5 = -10', '-5', null, '3x = -15 => x = -5.');
+            addQ('t2', 3, 'mcq', 'Nếu x.y > 0 thì:', 'x và y cùng dấu', ['x > 0', 'y > 0', 'x và y cùng dấu', 'x và y khác dấu'], 'Tích dương khi hai số cùng dấu.');
+            addQ('t2', 2, 'match', 'Ghép phép tính với kết quả:', null, null, 'Tính toán cẩn thận.', [{l: '(-5) + (-2)', r: '-7'}, {l: '(-5) - (-2)', r: '-3'}, {l: '(-5) * (-2)', r: '10'}]);
+            addQ('t2', 2, 'match', 'Ghép phép chia với kết quả:', null, null, 'Chia cũng xét dấu như nhân.', [{l: '15 : (-3)', r: '-5'}, {l: '(-20) : (-4)', r: '5'}, {l: '(-12) : 6', r: '-2'}]);
+            // Fill remaining T2 to 20
+            for(let i=0; i<11; i++) {
+                let a = Math.floor(Math.random() * 10) + 1;
+                let b = Math.floor(Math.random() * 10) + 1;
+                addQ('t2', 1, 'mcq', `Tính: (-${a}) + (-${b})`, `-${a+b}`, [`${a+b}`, `-${a+b}`, `${Math.abs(a-b)}`, `-${Math.abs(a-b)}`], `Cộng hai số âm: -(${a} + ${b})`);
+            }
+
+            // T3: QUY TẮC DẤU NGOẶC
+            addQ('t3', 1, 'mcq', 'Khi bỏ dấu ngoặc có dấu "-" đằng trước, ta phải:', 'Đổi dấu tất cả số hạng', ['Giữ nguyên dấu', 'Đổi dấu số đầu tiên', 'Đổi dấu tất cả số hạng', 'Xóa các số'], 'Quy tắc bỏ dấu ngoặc.');
+            addQ('t3', 2, 'fill', 'Tính: 15 - (5 - 8) = ', '18', null, '15 - (-3) = 15 + 3 = 18. Hoặc 15 - 5 + 8 = 18.');
+            addQ('t3', 2, 'mcq', 'Biểu thức a - (b - c) bằng:', 'a - b + c', ['a - b - c', 'a - b + c', 'a + b - c', 'a + b + c'], 'Đổi dấu trong ngoặc vì có dấu trừ phía trước.');
+            addQ('t3', 3, 'fill', 'Tính nhanh: 2021 - (5 - 9 + 2020) = ', '5', null, '2021 - 5 + 9 - 2020 = (2021 - 2020) + (9 - 5) = 1 + 4 = 5.');
+            addQ('t3', 2, 'match', 'Bỏ ngoặc cho đúng:', null, null, 'Áp dụng quy tắc.', [{l: '-(x + y)', r: '-x - y'}, {l: '-(x - y)', r: '-x + y'}, {l: '+(-x + y)', r: '-x + y'}]);
+            addQ('t3', 3, 'match', 'Rút gọn biểu thức:', null, null, 'Cẩn thận dấu.', [{l: '(a+b) - (a-b)', r: '2b'}, {l: '(a-b) + (b-a)', r: '0'}, {l: '-(a-b) - b', r: '-a'}]);
+            // Fill remaining T3
+            for(let i=0; i<14; i++) {
+                let a = Math.floor(Math.random() * 20);
+                let b = Math.floor(Math.random() * 10);
+                addQ('t3', 1, 'mcq', `Tính: ${a} - (${b} + ${a})`, `-${b}`, [`${b}`, `-${b}`, `${2*a+b}`, `0`], `Bỏ ngoặc: ${a} - ${b} - ${a} = -${b}`);
+            }
+
+            // T4: CHU VI VÀ DIỆN TÍCH
+            addQ('t4', 1, 'mcq', 'Công thức diện tích hình chữ nhật cạnh a, b là:', 'S = a.b', ['S = 2(a+b)', 'S = a.b', 'S = 4a', 'S = a²'], 'Diện tích = Dài × Rộng.');
+            addQ('t4', 1, 'fill', 'Hình vuông có cạnh 10cm. Chu vi là (cm):', '40', null, 'P = 4 × cạnh = 4 × 10 = 40.');
+            addQ('t4', 2, 'fill', 'HCN có chiều dài 8cm, rộng 5cm. Diện tích là (cm²):', '40', null, 'S = 8 × 5 = 40.');
+            addQ('t4', 2, 'mcq', 'Hình thoi có hai đường chéo là 6cm và 8cm. Diện tích là:', '24 cm²', ['48 cm²', '24 cm²', '14 cm²', '28 cm²'], 'S = (d1 × d2) / 2 = (6 × 8) / 2 = 24.');
+            addQ('t4', 3, 'fill', 'Một đám đất hình thang có đáy lớn 10m, đáy bé 6m, cao 5m. Diện tích là (m²):', '40', null, 'S = (10 + 6) × 5 / 2 = 40.');
+            addQ('t4', 2, 'match', 'Ghép hình với công thức chu vi:', null, null, 'P là chu vi.', [{l: 'Hình vuông cạnh a', r: 'P = 4a'}, {l: 'HCN cạnh a,b', r: 'P = 2(a+b)'}, {l: 'Tam giác đều cạnh a', r: 'P = 3a'}]);
+            addQ('t4', 2, 'match', 'Ghép hình với công thức diện tích:', null, null, 'S là diện tích.', [{l: 'Hình vuông', r: 'S = a²'}, {l: 'Hình chữ nhật', r: 'S = a.b'}, {l: 'Hình bình hành', r: 'S = a.h'}]);
+            // Fill remaining T4
+            for(let i=0; i<13; i++) {
+                let a = Math.floor(Math.random() * 5) + 3;
+                addQ('t4', 1, 'mcq', `Diện tích hình vuông cạnh ${a}cm là:`, `${a*a} cm²`, [`${4*a} cm²`, `${a*a} cm²`, `${a+a} cm²`, `Không xác định`], `S = cạnh × cạnh`);
+            }
+
+            // T5: TRỤC ĐỐI XỨNG
+            addQ('t5', 1, 'mcq', 'Hình nào sau đây KHÔNG có trục đối xứng?', 'Hình bình hành', ['Hình vuông', 'Hình thoi', 'Hình thang cân', 'Hình bình hành'], 'Hình bình hành không có trục đối xứng (trừ khi nó là HCN/Thoi).');
+            addQ('t5', 1, 'fill', 'Hình vuông có mấy trục đối xứng?', '4', null, 'Hai đường chéo và hai đường trung bình.');
+            addQ('t5', 2, 'fill', 'Tam giác đều có mấy trục đối xứng?', '3', null, 'Ba đường cao (cũng là trung tuyến, phân giác).');
+            addQ('t5', 2, 'mcq', 'Hình chữ nhật có mấy trục đối xứng?', '2', ['1', '2', '3', '4'], 'Hai đường đi qua trung điểm các cạnh đối diện.');
+            addQ('t5', 3, 'mcq', 'Chữ cái nào sau đây có trục đối xứng?', 'Chữ A', ['Chữ N', 'Chữ P', 'Chữ Q', 'Chữ A'], 'Chữ A có 1 trục đối xứng dọc.');
+            addQ('t5', 2, 'match', 'Ghép hình với số trục đối xứng:', null, null, 'Ghi nhớ tính chất hình.', [{l: 'Hình thoi', r: '2 trục'}, {l: 'Hình tròn', r: 'Vô số trục'}, {l: 'Hình thang cân', r: '1 trục'}]);
+            addQ('t5', 3, 'match', 'Ghép chữ cái với tính chất:', null, null, 'Quan sát hình dạng chữ in hoa.', [{l: 'Chữ H', r: 'Có 2 trục ĐX'}, {l: 'Chữ M', r: 'Có 1 trục dọc'}, {l: 'Chữ S', r: 'Không có trục ĐX'}]);
+            // Fill remaining T5
+            for(let i=0; i<13; i++) {
+                addQ('t5', 1, 'mcq', `Hình tròn có bao nhiêu trục đối xứng?`, `Vô số`, [`0`, `1`, `2`, `Vô số`], `Mọi đường thẳng qua tâm đều là trục ĐX.`);
+            }
+
+            // T6: TÂM ĐỐI XỨNG
+            addQ('t6', 1, 'mcq', 'Tâm đối xứng của hình chữ nhật là:', 'Giao điểm hai đường chéo', ['Trung điểm một cạnh', 'Một đỉnh', 'Giao điểm hai đường chéo', 'Không có'], 'Giao điểm 2 đường chéo là tâm đối xứng.');
+            addQ('t6', 1, 'mcq', 'Hình nào sau đây có tâm đối xứng?', 'Hình bình hành', ['Tam giác đều', 'Hình thang cân', 'Hình bình hành', 'Tam giác vuông'], 'Hình bình hành có tâm đối xứng là giao điểm 2 đường chéo.');
+            addQ('t6', 2, 'fill', 'Chữ cái in hoa O có tâm đối xứng không? (Có/Không)', 'Có', null, 'Tâm là điểm chính giữa vòng tròn.');
+            addQ('t6', 2, 'mcq', 'Hình vuông có tâm đối xứng không?', 'Có', ['Có', 'Không'], 'Tâm là giao điểm 2 đường chéo.');
+            addQ('t6', 3, 'mcq', 'Chữ cái nào có tâm đối xứng?', 'Chữ N', ['Chữ A', 'Chữ B', 'Chữ C', 'Chữ N'], 'Chữ N quay 180 độ quanh tâm vẫn là chính nó.');
+            addQ('t6', 2, 'match', 'Ghép hình với tâm đối xứng:', null, null, 'Nhận biết tâm ĐX.', [{l: 'Hình thoi', r: 'Giao 2 đường chéo'}, {l: 'Đoạn thẳng', r: 'Trung điểm'}, {l: 'Đường tròn', r: 'Tâm đường tròn'}]);
+            addQ('t6', 3, 'match', 'Ghép chữ cái và tâm đối xứng:', null, null, 'Quan sát kĩ.', [{l: 'Chữ I', r: 'Có tâm ĐX'}, {l: 'Chữ Z', r: 'Có tâm ĐX'}, {l: 'Chữ T', r: 'Không có tâm ĐX'}]);
+            // Fill remaining T6
+            for(let i=0; i<13; i++) {
+                addQ('t6', 1, 'mcq', `Tam giác đều có tâm đối xứng không?`, `Không`, [`Có`, `Không`], `Tam giác đều chỉ có trục ĐX, không có tâm ĐX.`);
+            }
+
+            // T7: BÀI TOÁN THỰC TẾ
+            addQ('t7', 1, 'fill', 'Nhiệt độ đang là -6°C, giảm thêm 7°C. Nhiệt độ lúc này là bao nhiêu?', '-13', null, '-6 - 7 = -13.');
+            addQ('t7', 2, 'fill', 'Một tàu ngầm đang ở độ sâu -50m, nó nổi lên 20m. Vị trí mới là (m):', '-30', null, '-50 + 20 = -30.');
+            addQ('t7', 2, 'mcq', 'Đội bóng có 10 trận thắng (+3đ/trận), 5 trận hòa (+1đ), 2 thua (-1đ). Tổng điểm?', '33', ['30', '35', '33', '28'], '10*3 + 5*1 + 2*(-1) = 30 + 5 - 2 = 33.');
+            addQ('t7', 3, 'fill', 'Archimedes sinh năm -287, mất năm -212. Ông thọ bao nhiêu tuổi?', '75', null, 'Tuổi thọ = Năm mất - Năm sinh = -212 - (-287) = 75.');
+            addQ('t7', 1, 'mcq', 'Kinh doanh tháng 1 lãi 5 triệu, tháng 2 lỗ 2 triệu. Ghi chép số liệu nào đúng?', '+5 triệu và -2 triệu', ['5 triệu và 2 triệu', '-5 triệu và 2 triệu', '+5 triệu và -2 triệu', 'Không viết được'], 'Lãi là số dương, lỗ là số âm.');
+            addQ('t7', 2, 'match', 'Ghép tình huống với phép tính:', null, null, 'Hiểu bản chất.', [{l: 'Sâu 10m rồi lặn thêm 5m', r: '-10 - 5 = -15'}, {l: 'Nợ 50k rồi trả 30k', r: '-50 + 30 = -20'}, {l: 'Nhiệt độ -2 tăng 5', r: '-2 + 5 = 3'}]);
+            addQ('t7', 3, 'match', 'Ghép sự kiện lịch sử (năm):', null, null, 'TCN là số âm.', [{l: 'Năm 111 TCN', r: '-111'}, {l: 'Năm 938', r: '938'}, {l: 'Sinh -50, thọ 60', r: 'Mất năm 10'}]);
+            // Fill remaining T7
+            for(let i=0; i<13; i++) {
+                let debt = Math.floor(Math.random() * 50) + 10;
+                let pay = Math.floor(Math.random() * debt);
+                addQ('t7', 1, 'mcq', `Bạn đang nợ ${debt} nghìn, bạn trả được ${pay} nghìn. Số dư hiện tại biểu diễn bằng số nguyên là:`, `-${debt - pay}`, [`${debt - pay}`, `-${debt - pay}`, `0`, `-${debt + pay}`], `Nợ là âm, trả là cộng vào: -${debt} + ${pay}`);
+            }
+
+            return allQ;
+        };
+
+        const QUESTIONS = generateQuestions();
+
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        const App = () => {
+            const [view, setView] = useState('home'); // home, topic, quiz, result
+            const [currentTopic, setCurrentTopic] = useState(null);
+            const [quizConfig, setQuizConfig] = useState(null); // { topicId (null for all), questions: [] }
+            const [quizState, setQuizState] = useState(null);
+
+            const triggerConfetti = () => {
+                const duration = 3000;
+                const end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#0F4C81', '#F4B400', '#E84A8A']
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#0F4C81', '#F4B400', '#E84A8A']
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+            };
+
+            const startRandomQuiz = () => {
+                // Pick 10 random questions, ensuring variety
+                const shuffled = [...QUESTIONS].sort(() => 0.5 - Math.random());
+                const selected = shuffled.slice(0, 10);
+                setQuizConfig({ topicId: null, questions: selected });
+                setView('quiz');
+            };
+
+            const openTopic = (topicId) => {
+                setCurrentTopic(TOPICS.find(t => t.id === topicId));
+                setView('topic');
+            };
+
+            const startTopicQuiz = (topicId, levelFilter = 'all') => {
+                let pool = QUESTIONS.filter(q => q.topic === topicId);
+                if (levelFilter !== 'all') {
+                    pool = pool.filter(q => q.level === parseInt(levelFilter));
+                }
+                const selected = pool.sort(() => 0.5 - Math.random()).slice(0, 10);
+                if(selected.length === 0) {
+                    alert("Không có câu hỏi ở mức độ này!"); return;
+                }
+                setQuizConfig({ topicId, questions: selected, levelFilter });
+                setView('quiz');
+            };
+
+            const finishQuiz = (results) => {
+                setQuizState(results);
+                setView('result');
+                if (results.score > results.total / 2) triggerConfetti();
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col pb-10">
+                    {/* Navbar */}
+                    <nav className="bg-white shadow-soft sticky top-0 z-50">
+                        <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+                            <div 
+                                className="text-2xl md:text-3xl font-heading font-extrabold text-primary cursor-pointer flex items-center gap-2"
+                                onClick={() => setView('home')}
+                            >
+                                <span className="text-3xl animate-bounce">🧮</span> Math6 Master
+                            </div>
+                            <div className="hidden md:flex gap-6 font-bold text-slate-600">
+                                <button onClick={() => setView('home')} className="hover:text-primary transition-colors">Trang chủ</button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* Main Content Area */}
+                    <main className="flex-1 w-full max-w-6xl mx-auto px-4 mt-8">
+                        {view === 'home' && <HomeView onRandom={startRandomQuiz} onTopic={openTopic} />}
+                        {view === 'topic' && <TopicView topic={currentTopic} onBack={() => setView('home')} onStart={startTopicQuiz} />}
+                        {view === 'quiz' && <QuizEngine config={quizConfig} onFinish={finishQuiz} onQuit={() => setView('home')} />}
+                        {view === 'result' && <ResultView results={quizState} onRetry={() => {
+                            if(quizConfig.topicId) startTopicQuiz(quizConfig.topicId, quizConfig.levelFilter);
+                            else startRandomQuiz();
+                        }} onHome={() => setView('home')} />}
+                    </main>
+                </div>
+            );
+        };
+
+        const HomeView = ({ onRandom, onTopic }) => {
+            return (
+                <div className="animate-slide-in space-y-12">
+                    {/* Hero Section */}
+                    <div className="bg-gradient-to-br from-primary to-blue-800 rounded-[2rem] p-8 md:p-12 text-white shadow-float flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
+                        <div className="absolute -top-10 -right-10 text-9xl opacity-10 rotate-12">📐</div>
+                        <div className="absolute -bottom-10 -left-10 text-9xl opacity-10 -rotate-12">✏️</div>
+                        
+                        <div className="flex-1 space-y-6 z-10 text-center md:text-left">
+                            <h1 className="text-4xl md:text-6xl font-heading leading-tight drop-shadow-md">
+                                Ôn tập Toán 6<br/><span className="text-secondary">học vui – nhớ lâu!</span>
+                            </h1>
+                            <p className="text-lg md:text-xl text-blue-100 font-medium max-w-xl mx-auto md:mx-0">
+                                Luyện tập theo từng chủ đề hoặc thử sức với bộ đề ngẫu nhiên. Vượt qua các thử thách để trở thành Master!
+                            </p>
+                            <button 
+                                onClick={onRandom}
+                                className="btn-bounce bg-secondary text-white text-xl font-bold py-4 px-10 rounded-2xl shadow-[0_8px_0_#b38400] hover:shadow-[0_4px_0_#b38400] hover:translate-y-1 transition-all inline-flex items-center gap-3"
+                            >
+                                🚀 Bắt đầu học ngay
+                            </button>
+                        </div>
+                        <div className="hidden md:block w-1/3 z-10 animate-float">
+                            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Math&backgroundColor=transparent" alt="Bot" className="w-full h-auto drop-shadow-2xl" />
+                        </div>
+                    </div>
+
+                    {/* Topics Grid */}
+                    <div>
+                        <div className="flex items-center gap-3 mb-8 justify-center md:justify-start">
+                            <h2 className="text-3xl font-heading text-slate-800">📚 Chọn chủ đề ôn tập</h2>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {TOPICS.map(topic => {
+                                const qCount = QUESTIONS.filter(q => q.topic === topic.id).length;
+                                return (
+                                    <div 
+                                        key={topic.id}
+                                        onClick={() => onTopic(topic.id)}
+                                        className={`card-hover bg-white rounded-3xl p-6 border-2 border-slate-100 cursor-pointer relative overflow-hidden group`}
+                                    >
+                                        <div className={`absolute top-0 right-0 w-24 h-24 ${topic.bg} rounded-bl-full -z-10 transition-transform group-hover:scale-125`}></div>
+                                        
+                                        <div className="text-5xl mb-4 drop-shadow-sm">{topic.icon}</div>
+                                        <h3 className={`text-2xl font-heading font-bold mb-2 ${topic.color}`}>{topic.name}</h3>
+                                        
+                                        <div className="flex items-center gap-4 text-sm font-bold text-slate-500 mb-6">
+                                            <span className="bg-slate-100 px-3 py-1 rounded-full">{qCount} câu hỏi</span>
+                                            <div className="flex gap-1">
+                                                🟢🟡🔴
+                                            </div>
+                                        </div>
+                                        
+                                        <button className={`w-full py-3 rounded-xl font-bold text-white bg-slate-800 group-hover:${topic.bg.replace('50','500')} transition-colors shadow-sm`}>
+                                            Học ngay ➔
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const TopicView = ({ topic, onBack, onStart }) => {
+            const [filter, setFilter] = useState('all');
+            const theories = THEORY[topic.id] || ["Chưa có lý thuyết cho phần này."];
+            
+            return (
+                <div className="animate-slide-in max-w-4xl mx-auto space-y-8">
+                    <button onClick={onBack} className="text-slate-500 font-bold hover:text-primary flex items-center gap-2 transition-colors">
+                        ⬅ Quay lại
+                    </button>
+                    
+                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 relative overflow-hidden">
+                        <div className={`absolute top-0 right-0 w-64 h-64 ${topic.bg} rounded-bl-[100px] -z-10 opacity-50`}></div>
+                        
+                        <div className="flex items-center gap-4 mb-6">
+                            <span className="text-6xl">{topic.icon}</span>
+                            <h1 className={`text-4xl font-heading font-bold ${topic.color}`}>
+                                {topic.name}
+                            </h1>
+                        </div>
+                        
+                        <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 mb-8">
+                            <h3 className="text-xl font-bold text-slate-700 mb-4 flex items-center gap-2">
+                                📖 Ghi nhớ nhanh
+                            </h3>
+                            <ul className="space-y-3 text-lg text-slate-600 font-medium">
+                                {theories.map((t, i) => <li key={i}>{t}</li>)}
+                            </ul>
+                        </div>
+
+                        <div className="space-y-4">
+                            <h3 className="text-xl font-bold text-slate-700">🎯 Tùy chọn luyện tập:</h3>
+                            <div className="flex flex-wrap gap-3">
+                                <button 
+                                    onClick={() => setFilter('all')}
+                                    className={`px-5 py-2 rounded-full font-bold transition-all ${filter === 'all' ? 'bg-primary text-white shadow-md' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                                >
+                                    Tất cả mức độ
+                                </button>
+                                {Object.values(LEVELS).map(lvl => (
+                                    <button 
+                                        key={lvl.id}
+                                        onClick={() => setFilter(lvl.id.toString())}
+                                        className={`px-5 py-2 rounded-full font-bold flex items-center gap-2 transition-all ${filter === lvl.id.toString() ? 'bg-primary text-white shadow-md' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                                    >
+                                        {lvl.dot} {lvl.name}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="mt-10 text-center">
+                            <button 
+                                onClick={() => onStart(topic.id, filter)}
+                                className="btn-bounce bg-accent text-white text-xl font-bold py-4 px-12 rounded-2xl shadow-[0_8px_0_#be125e] hover:shadow-[0_4px_0_#be125e] hover:translate-y-1 transition-all"
+                            >
+                                Bắt đầu làm bài 🚀
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const QuizEngine = ({ config, onFinish, onQuit }) => {
+            const { questions } = config;
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [isChecking, setIsChecking] = useState(false);
+            const [isCorrect, setIsCorrect] = useState(false);
+            
+            // Statistics to pass to Result view
+            const [stats, setStats] = useState({
+                1: { correct: 0, total: 0 },
+                2: { correct: 0, total: 0 },
+                3: { correct: 0, total: 0 }
+            });
+            const [score, setScore] = useState(0);
+
+            const q = questions[currentIndex];
+            const levelInfo = LEVELS[q.level];
+
+            // Setup Matching state if question type is match
+            const [matchPairs, setMatchPairs] = useState([]); // Array of {l_idx, r_idx}
+            const [selectedL, setSelectedL] = useState(null);
+            const [shuffledRights, setShuffledRights] = useState([]);
+
+            useEffect(() => {
+                if (q.type === 'match') {
+                    setMatchPairs([]);
+                    setSelectedL(null);
+                    setShuffledRights([...q.pairs].map((p, i) => ({ text: p.r, originalIndex: i })).sort(() => 0.5 - Math.random()));
+                }
+                setSelectedAnswer(null); // Reset standard answer
+                setIsChecking(false);
+            }, [currentIndex, q]);
+
+            const handleCheck = () => {
+                if (isChecking) return;
+                
+                let correct = false;
+
+                if (q.type === 'mcq') {
+                    correct = selectedAnswer === q.answer;
+                } else if (q.type === 'fill') {
+                    const normalizedUser = (selectedAnswer || '').toString().trim().toLowerCase();
+                    const normalizedAns = q.answer.toString().trim().toLowerCase();
+                    correct = normalizedUser === normalizedAns;
+                } else if (q.type === 'match') {
+                    // Check if all pairs are correctly matched based on index
+                    correct = matchPairs.length === q.pairs.length && matchPairs.every(pair => pair.l === pair.r);
+                }
+
+                setIsCorrect(correct);
+                setIsChecking(true);
+
+                // Update stats
+                setStats(prev => {
+                    const newStats = { ...prev };
+                    newStats[q.level].total += 1;
+                    if (correct) newStats[q.level].correct += 1;
+                    return newStats;
+                });
+                if (correct) setScore(s => s + 1);
+            };
+
+            const handleNext = () => {
+                if (currentIndex < questions.length - 1) {
+                    setCurrentIndex(currentIndex + 1);
+                } else {
+                    onFinish({ score, total: questions.length, stats });
+                }
+            };
+
+            // Helpers for Matching logic
+            const handleLClick = (idx) => {
+                if (isChecking || matchPairs.find(p => p.l === idx)) return;
+                setSelectedL(idx === selectedL ? null : idx);
+            };
+
+            const handleRClick = (originalIdx) => {
+                if (isChecking || matchPairs.find(p => p.r === originalIdx)) return;
+                if (selectedL !== null) {
+                    setMatchPairs([...matchPairs, { l: selectedL, r: originalIdx }]);
+                    setSelectedL(null);
+                }
+            };
+
+            const resetMatch = () => {
+                if(isChecking) return;
+                setMatchPairs([]);
+                setSelectedL(null);
+            }
+
+            const canCheck = () => {
+                if (q.type === 'mcq') return selectedAnswer !== null;
+                if (q.type === 'fill') return selectedAnswer !== null && selectedAnswer.trim() !== '';
+                if (q.type === 'match') return matchPairs.length === q.pairs.length;
+                return false;
+            };
+
+            const progressPct = ((currentIndex) / questions.length) * 100;
+
+            return (
+                <div className="max-w-3xl mx-auto animate-slide-in">
+                    {/* Header: Progress & Info */}
+                    <div className="flex justify-between items-center mb-6">
+                        <button onClick={onQuit} className="w-10 h-10 bg-white rounded-full shadow flex items-center justify-center text-slate-400 hover:text-danger font-bold text-xl transition-colors">
+                            ×
+                        </button>
+                        <div className="flex-1 mx-6">
+                            <div className="flex justify-between text-sm font-bold text-slate-500 mb-2">
+                                <span>Câu {currentIndex + 1} / {questions.length}</span>
+                                <span>{Math.round(progressPct)}%</span>
+                            </div>
+                            <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                                <div className="bg-success h-full transition-all duration-500 rounded-full" style={{ width: `${progressPct}%` }}></div>
+                            </div>
+                        </div>
+                        <div className={`px-4 py-2 rounded-xl border-2 font-bold flex items-center gap-2 ${levelInfo.color} shadow-sm`}>
+                            {levelInfo.dot} <span className="hidden sm:inline">{levelInfo.name}</span>
+                        </div>
+                    </div>
+
+                    {/* Question Card */}
+                    <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-soft relative mb-6">
+                        <div className="absolute top-4 left-4 text-xs font-bold px-3 py-1 bg-slate-100 text-slate-500 rounded-lg uppercase tracking-wider">
+                            {q.type === 'mcq' ? '🔘 Trắc nghiệm' : q.type === 'fill' ? '✍️ Điền khuyết' : '🔗 Ghép nối'}
+                        </div>
+                        
+                        <h2 className="text-2xl md:text-3xl font-heading font-bold text-slate-800 mt-6 mb-8 text-center leading-relaxed">
+                            {q.question}
+                        </h2>
+
+                        {/* Rendering Output based on Type */}
+                        <div className="space-y-4">
+                            {q.type === 'mcq' && q.options.map((opt, i) => {
+                                const isSelected = selectedAnswer === opt;
+                                const showCorrect = isChecking && opt === q.answer;
+                                const showWrong = isChecking && isSelected && !isCorrect;
+                                
+                                let btnClass = "w-full text-left p-5 rounded-2xl border-2 font-bold text-lg transition-all duration-200 ";
+                                if (showCorrect) btnClass += "bg-green-100 border-green-500 text-green-800 shadow-[0_4px_0_#22c55e]";
+                                else if (showWrong) btnClass += "bg-red-100 border-red-500 text-red-800 shadow-[0_4px_0_#ef4444]";
+                                else if (isSelected) btnClass += "bg-blue-50 border-primary text-primary shadow-[0_4px_0_#0F4C81]";
+                                else btnClass += "bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50";
+
+                                return (
+                                    <button 
+                                        key={i} 
+                                        disabled={isChecking}
+                                        onClick={() => setSelectedAnswer(opt)}
+                                        className={btnClass}
+                                    >
+                                        <div className="flex items-center gap-4">
+                                            <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center
+                                                ${showCorrect ? 'bg-green-500 border-green-500 text-white' : 
+                                                  showWrong ? 'bg-red-500 border-red-500 text-white' : 
+                                                  isSelected ? 'bg-primary border-primary text-white' : 'border-slate-300'}`}>
+                                                {['A','B','C','D'][i]}
+                                            </div>
+                                            <span className="flex-1">{opt}</span>
+                                            {showCorrect && <span className="text-2xl">✅</span>}
+                                            {showWrong && <span className="text-2xl">❌</span>}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+
+                            {q.type === 'fill' && (
+                                <div className="text-center">
+                                    <input 
+                                        type="text" 
+                                        disabled={isChecking}
+                                        value={selectedAnswer || ''}
+                                        onChange={(e) => setSelectedAnswer(e.target.value)}
+                                        placeholder="Nhập đáp án của bạn..."
+                                        className={`w-full max-w-sm text-center text-3xl font-bold p-4 border-b-4 focus:outline-none transition-colors
+                                            ${isChecking ? (isCorrect ? 'border-green-500 text-green-600 bg-green-50 rounded-xl' : 'border-red-500 text-red-600 bg-red-50 rounded-xl') 
+                                            : 'border-primary text-primary bg-slate-50 focus:bg-blue-50 rounded-t-xl'}
+                                        `}
+                                    />
+                                </div>
+                            )}
+
+                            {q.type === 'match' && (
+                                <div>
+                                    <div className="flex flex-col md:flex-row gap-6 mb-4">
+                                        {/* Left Column */}
+                                        <div className="flex-1 space-y-3">
+                                            {q.pairs.map((p, i) => {
+                                                const isMatched = matchPairs.find(m => m.l === i);
+                                                const isSelected = selectedL === i;
+                                                return (
+                                                    <div 
+                                                        key={`l_${i}`}
+                                                        onClick={() => handleLClick(i)}
+                                                        className={`p-4 rounded-xl border-2 font-bold cursor-pointer text-center transition-all shadow-sm
+                                                            ${isMatched ? 'match-paired' : isSelected ? 'match-selected' : 'bg-white border-slate-200 hover:border-primary'}
+                                                        `}
+                                                    >
+                                                        {p.l} {isMatched && <span className="text-green-500 float-right">✔</span>}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                        {/* Right Column */}
+                                        <div className="flex-1 space-y-3">
+                                            {shuffledRights.map((r, i) => {
+                                                const isMatched = matchPairs.find(m => m.r === r.originalIndex);
+                                                return (
+                                                    <div 
+                                                        key={`r_${i}`}
+                                                        onClick={() => handleRClick(r.originalIndex)}
+                                                        className={`p-4 rounded-xl border-2 border-dashed font-bold cursor-pointer text-center transition-all shadow-sm
+                                                            ${isMatched ? 'match-paired' : 'bg-slate-50 border-slate-300 hover:border-secondary'}
+                                                            ${selectedL !== null && !isMatched ? 'animate-pulse border-secondary bg-yellow-50' : ''}
+                                                        `}
+                                                    >
+                                                        {r.text}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                    {!isChecking && matchPairs.length > 0 && (
+                                        <button onClick={resetMatch} className="text-slate-500 text-sm font-bold block mx-auto hover:text-danger">
+                                            ↺ Làm lại ghép nối
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Feedback & Actions */}
+                    <div className="h-32">
+                        {isChecking ? (
+                            <div className={`animate-pop rounded-2xl p-6 text-white shadow-lg flex items-center justify-between ${isCorrect ? 'bg-success' : 'bg-danger'}`}>
+                                <div className="flex-1">
+                                    <h3 className="text-2xl font-heading font-bold mb-1 flex items-center gap-2">
+                                        {isCorrect ? '🎉 Tuyệt vời!' : '💡 Sai rồi, cố lên!'}
+                                    </h3>
+                                    <p className="font-medium text-white/90">
+                                        Giải thích: {q.explanation}
+                                        {q.type === 'fill' && !isCorrect && <span> (Đáp án đúng: <b>{q.answer}</b>)</span>}
+                                    </p>
+                                </div>
+                                <button 
+                                    onClick={handleNext}
+                                    className="btn-bounce bg-white text-slate-800 font-bold py-3 px-8 rounded-xl shadow ml-4"
+                                >
+                                    Tiếp theo ➔
+                                </button>
+                            </div>
+                        ) : (
+                            <button 
+                                onClick={handleCheck}
+                                disabled={!canCheck()}
+                                className={`w-full py-5 rounded-2xl text-xl font-bold transition-all
+                                    ${canCheck() ? 'bg-primary text-white shadow-[0_8px_0_#0a365c] hover:shadow-[0_4px_0_#0a365c] hover:translate-y-1 btn-bounce' 
+                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'}
+                                `}
+                            >
+                                Kiểm tra
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const ResultView = ({ results, onRetry, onHome }) => {
+            const pct = Math.round((results.score / results.total) * 100);
+            
+            let message = "Cần cố gắng thêm!";
+            let emoji = "💪";
+            if (pct >= 80) { message = "Xuất sắc!"; emoji = "🏆"; }
+            else if (pct >= 50) { message = "Khá lắm!"; emoji = "⭐"; }
+
+            return (
+                <div className="max-w-2xl mx-auto animate-slide-in text-center space-y-8 pb-20">
+                    <div className="bg-white rounded-[3rem] p-10 shadow-soft">
+                        <div className="text-8xl mb-4 animate-bounce">{emoji}</div>
+                        <h1 className="text-4xl font-heading font-bold text-slate-800 mb-2">{message}</h1>
+                        <p className="text-xl text-slate-500 font-medium mb-8">Bạn đã hoàn thành bộ câu hỏi.</p>
+                        
+                        <div className="inline-block relative">
+                            <svg className="w-48 h-48 transform -rotate-90">
+                                <circle cx="96" cy="96" r="88" stroke="currentColor" strokeWidth="16" fill="transparent" className="text-slate-100" />
+                                <circle cx="96" cy="96" r="88" stroke="currentColor" strokeWidth="16" fill="transparent" strokeDasharray="553" strokeDashoffset={553 - (553 * pct) / 100} className={`transition-all duration-1000 ease-out ${pct >= 50 ? 'text-success' : 'text-secondary'}`} />
+                            </svg>
+                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                                <span className="text-4xl font-bold text-slate-800">{results.score}</span>
+                                <span className="text-xl text-slate-400 font-bold">/{results.total}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-3xl p-8 shadow-sm">
+                        <h3 className="text-2xl font-heading font-bold text-slate-800 mb-6 text-left">📊 Thống kê theo mức độ</h3>
+                        <div className="space-y-4">
+                            {[1, 2, 3].map(lvl => {
+                                const stat = results.stats[lvl];
+                                const levelName = LEVELS[lvl].name;
+                                const colorClass = LEVELS[lvl].color.split(' ')[0]; // get bg color
+                                const barColor = lvl === 1 ? 'bg-green-500' : lvl === 2 ? 'bg-yellow-500' : 'bg-red-500';
+                                
+                                if (stat.total === 0) return null;
+                                
+                                const p = Math.round((stat.correct / stat.total) * 100);
+                                
+                                return (
+                                    <div key={lvl} className="flex items-center gap-4">
+                                        <div className="w-32 text-left font-bold text-slate-600">{levelName}</div>
+                                        <div className="flex-1 bg-slate-100 h-4 rounded-full overflow-hidden">
+                                            <div className={`${barColor} h-full rounded-full transition-all duration-1000`} style={{width: `${p}%`}}></div>
+                                        </div>
+                                        <div className="w-16 text-right font-bold text-slate-800">{stat.correct}/{stat.total}</div>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button 
+                            onClick={onRetry}
+                            className="btn-bounce bg-secondary text-white text-xl font-bold py-4 px-8 rounded-2xl shadow-[0_6px_0_#b38400] flex-1"
+                        >
+                            🔄 Làm lại
+                        </button>
+                        <button 
+                            onClick={onHome}
+                            className="btn-bounce bg-slate-200 text-slate-700 text-xl font-bold py-4 px-8 rounded-2xl shadow-[0_6px_0_#94a3b8] hover:bg-slate-300 flex-1"
+                        >
+                            🏠 Về trang chủ
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
